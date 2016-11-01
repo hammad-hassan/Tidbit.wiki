@@ -7,7 +7,7 @@
    - [Relate Fields](#relate-fields)
    - [Control Field Data](#control-field-data)
 - [Handling Relationships](#handling-relationships)
-- [Using Sugar's default ID generation method]()
+- [Using Sugar's Default ID Generation Method](#using-sugars-default-id-generation-method)
 
 ***
 
@@ -116,20 +116,50 @@ In Tidbits [config.php](https://github.com/hammad-hassan/Tidbit/blob/master/conf
 Let's assume we have a module MyModule containing a relationship with Accounts Module.
 In config.php 
 ```php
+// Tidbits Relationship Array Containing Relationship Data of MyModule
 $tidbit_relationships['MyModule'] = array(
     array(
-        'self'
-        'self'
-        'self'
-
-        'self'
+        // Name of the Relationship Table
+        'table' => 'table_name',
+        // Name of Field Containing IDs of MyModule
+        'self' => 'my_module_id',
+        // Name of Field containing related Module's IDs
+        'you' => 'accounts_id'
     ),
 );
 ```
 
 ***
-# Using Sugar's default ID generation method
+# Using Sugar's Default ID generation method
+IDs of the Data generated using Tidbits has specific format i.e. seed-ModuleName{{Random Number}}. It doesn't matter if you make an entry in the config/data/ file because Tidbit call its own methods to generate IDs of all the data, it doesn't include the ID field in the **handleType()** method so any changes in the data file won't be effective. In order to generate default Sugar IDs we need to replace the default method with it's own method calls. The following changes are required.
 
+In [Tidbit/src/DataTools.php](https://github.com/hammad-hassan/Tidbit/blob/master/src/DataTool.php)
+```php
+// Locate the generateId method
+public function generateId($includeCustomId = false)
+{
+    ...
+    // Replace the line
+    $this->installData['id'] = $this->coreIntervals->generateTidbitID($this->count, $this->module);
+    // with this
+    $this->installData['id'] = "'" . create_guid() . "'";
+    ...
+}
+```
+Now data generated for modules will contain the default Sugar IDs.
+To generate Default IDs for relationship data go to [Tidbit/src/Core/Relationships.php](https://github.com/hammad-hassan/Tidbit/blob/master/src/Core/Relationships.php)
+```php
+// Locate generateRelID method
+public function generateRelID($relTable)
+{
+    ...
+    // Replace this
+    return sprintf('%s-%d%d', static::PREFIX, $GLOBALS['baseTime'], $this->relationshipCounters[$relTable]);
+    // With this
+    return create_guid();
+    ...
+}
+```
 
 
 

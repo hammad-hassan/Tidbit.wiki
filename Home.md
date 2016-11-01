@@ -2,7 +2,6 @@
 
 ## Topics Covered
 - [Custom Modules](#custom-modules)
-
    - [Custom Fields](#custom-fields)
    - [Relate Fields](#relate-fields)
    - [Control Field Data](#control-field-data)
@@ -67,10 +66,11 @@ $GLOBALS['dataTool']['MyModule']['suffixed_field'] = array(
 ```
 
 ## Relate Fields
-Dealing with Flex Relate Fields or such types we use the **related** option to imply that the field contains an ID that directs to a record in another module. Along with the module name, ratio is also optionally given to tell how many relationships should be created for same $bean. 
+Dealing with Flex Relate Fields or such types we use the **related** option to imply that the field contains an ID that directs to a record in another module. 
 ```php
-$GLOBALS['dataTool']['MyModule']['related_id'] = array('related' => array('module' => 'Leads', 'ratio' => N));
+$GLOBALS['dataTool']['MyModule']['related_id'] = array('related' => array('module' => 'Leads'));
 ```
+You cannot add more than one module name in the related field.
 
 ## Control Field Data
 If field contains custom data e.g. a Phone field contains data in a specific format comprising different factors like area code. To generate such fields data, you can define a custom data type and refer it in the config/data file. Custom data types are stored in the form of classes. To make a custom type see the example given below.
@@ -125,6 +125,8 @@ $tidbit_relationships['MyModule'] = array(
         'self' => 'my_module_id',
         // Name of Field containing related Module's IDs
         'you' => 'accounts_id'
+        // No. of relationships should be created for same $bean.
+        'ratio' => 1,
     ),
 );
 ```
